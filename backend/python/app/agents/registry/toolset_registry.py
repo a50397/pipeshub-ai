@@ -394,6 +394,8 @@ class ToolsetRegistry:
             'app.agents.actions.clickup.clickup',
             'app.agents.actions.github.github',
             'app.agents.actions.mariadb.mariadb',
+            'app.agents.actions.postgres.postgres',
+            'app.agents.actions.sql.sql',
             # 'app.agents.actions.gitlab.gitlab',
             # 'app.agents.actions.linear.linear',
             # 'app.agents.actions.notion.notion',
