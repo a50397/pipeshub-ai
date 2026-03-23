@@ -52,6 +52,14 @@ def _build_url(
     return f"{driver}://{user}:{encoded_password}@{host}:{port}{db_part}"
 
 
+def _build_connect_args(timeout: int, ssl_ca: Optional[str] = None) -> dict:
+    """Build connect_args for SQLAlchemy engine creation."""
+    args: dict = {"connect_timeout": timeout}
+    if ssl_ca:
+        args["ssl"] = {"ca": ssl_ca}
+    return args
+
+
 class SQLClient:
     """Async SQL client backed by SQLAlchemy.
 
@@ -70,6 +78,7 @@ class SQLClient:
         dialect: str = "mysql",
         database: Optional[str] = None,
         timeout: int = 30,
+        ssl_ca: Optional[str] = None,
     ) -> None:
         if create_async_engine is None:
             raise ImportError(
@@ -82,6 +91,7 @@ class SQLClient:
         self.dialect = dialect.lower()
         self.database = database
         self.timeout = timeout
+        self.ssl_ca = ssl_ca
         self._url = url
         self._engine: Optional[AsyncEngine] = None
 
@@ -93,7 +103,7 @@ class SQLClient:
                 self._url,
                 pool_pre_ping=True,
                 pool_recycle=3600,
-                connect_args={"connect_timeout": self.timeout},
+                connect_args=_build_connect_args(self.timeout, self.ssl_ca),
             )
         return self._engine
 
@@ -203,6 +213,7 @@ class SQLClient:
             port = pick_value(sql_instance, "port")
             database = pick_value(sql_instance, "database", "db", "databaseName")
             dialect = pick_value(sql_instance, "dialect") or "mysql"
+            ssl_ca = pick_value(sql_instance, "ssl_ca", "sslCa", "ssl_ca_path")
             user = pick_value(toolset_config, "username")
             password = pick_value(toolset_config, "password")
 
@@ -226,6 +237,7 @@ class SQLClient:
                 password=password_value,
                 dialect=str(dialect),
                 timeout=30,
+                ssl_ca=str(ssl_ca) if ssl_ca else None,
             )
 
             logger.info("Built SQL client from toolset config")
@@ -246,6 +258,7 @@ class SQLConfig(BaseModel):
     password: str = Field(default="", description="Password for authentication")
     dialect: str = Field(default="mysql", description="Database dialect (mysql, mariadb, ...)")
     timeout: int = Field(default=30, description="Connection timeout in seconds", gt=0)
+    ssl_ca: Optional[str] = Field(default=None, description="Path to CA certificate for SSL/TLS")
 
     def create_client(self) -> SQLClient:
         """Create an SQLClient from this configuration."""
@@ -262,6 +275,7 @@ class SQLConfig(BaseModel):
             dialect=self.dialect,
             database=self.database,
             timeout=self.timeout,
+            ssl_ca=self.ssl_ca,
         )
 
 
@@ -274,6 +288,7 @@ class AuthConfig(BaseModel):
     dialect: str = Field(default="mysql", description="Database dialect")
     user: str = Field(..., description="Username")
     password: str = Field(default="", description="Password")
+    ssl_ca: Optional[str] = Field(default=None, description="Path to CA certificate for SSL/TLS")
 
 
 class SQLConnectorConfig(BaseModel):
@@ -329,6 +344,7 @@ class SQLClientBuilder(IClient):
                 password=config.auth.password,
                 dialect=config.auth.dialect,
                 timeout=config.timeout,
+                ssl_ca=config.auth.ssl_ca,
             )
             client = sql_config.create_client()
 

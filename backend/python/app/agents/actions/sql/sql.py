@@ -121,6 +121,17 @@ class ListTablesInput(BaseModel):
                 max_length=500,
                 is_secret=True,
             ),
+            AuthField(
+                name="ssl_ca",
+                display_name="SSL CA Certificate",
+                placeholder="/path/to/ca.pem",
+                description="Path to CA certificate file for SSL/TLS connections (optional)",
+                field_type="TEXT",
+                required=False,
+                usage="CONFIGURE",
+                max_length=1000,
+                is_secret=False,
+            ),
         ])
     ])\
     .configure(lambda builder: builder.with_icon("/assets/icons/connectors/sql.svg"))\
