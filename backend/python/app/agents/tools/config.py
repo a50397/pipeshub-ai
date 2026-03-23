@@ -153,6 +153,14 @@ class ToolDiscoveryConfig:
             app_name="mariadb",
             client_builder="MariaDBClient",
         ),
+        "postgres": AppConfiguration(
+            app_name="postgres",
+            client_builder="PostgresClient",
+        ),
+        "sql": AppConfiguration(
+            app_name="sql",
+            client_builder="SQLClient",
+        ),
         # "linkedin": AppConfiguration(
         #     app_name="linkedin",
         #     client_builder="LinkedInClient",

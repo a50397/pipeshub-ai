@@ -25,6 +25,8 @@ from app.agents.tools.factories.google import GoogleClientFactory
 from app.agents.tools.factories.jira import JiraClientFactory
 from app.agents.tools.factories.linear import LinearClientFactory
 from app.agents.tools.factories.mariadb import MariaDBClientFactory
+from app.agents.tools.factories.postgres import PostgresClientFactory
+from app.agents.tools.factories.sql import SQLClientFactory
 from app.agents.tools.factories.microsoft import MSGraphClientFactory
 from app.agents.tools.factories.notion import NotionClientFactory
 from app.agents.tools.factories.slack import SlackClientFactory
@@ -155,6 +157,12 @@ class ClientFactoryRegistry:
 
             elif app_name == "mariadb":
                 cls.register(app_name, MariaDBClientFactory())
+
+            elif app_name == "postgres":
+                cls.register(app_name, PostgresClientFactory())
+
+            elif app_name == "sql":
+                cls.register(app_name, SQLClientFactory())
 
             # elif app_name == "linkedin":
             #     cls.register(app_name, LinkedInClientFactory())
