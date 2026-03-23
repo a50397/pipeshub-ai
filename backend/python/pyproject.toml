@@ -271,6 +271,9 @@ dependencies = [
     "uvicorn==0.35",
     "zstandard==0.25.0",
     "mariadb>=1.1.0",
+    "asyncpg>=0.29.0",
+    "sqlalchemy[asyncio]>=2.0.0",
+    "aiomysql>=0.2.0",
 ]
 
 [tool.setuptools.packages.find]
